@@ -1,0 +1,12 @@
+# config.py
+
+# --- TELEGRAM BOT ---
+BOT_TOKEN = '8783213883:AAFWuEOTy1DXq1rezp8hwRZq4fYGINzKVz4'
+ADMIN_IDS = [8107760465, 8631414679] # ID твоих админов
+
+# --- FIREBASE ---
+FIREBASE_CREDENTIALS = 'firebase-key.json'
+
+# --- SERVER SETTINGS ---
+SERVER_HOST = '0.0.0.0'
+SERVER_PORT = 4834

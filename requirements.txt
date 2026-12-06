@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+websockets
+firebase-admin
+google-cloud-firestore
+bcrypt
+requests
+pydantic
+python-multipart

